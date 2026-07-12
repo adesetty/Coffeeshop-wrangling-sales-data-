@@ -1,0 +1,171 @@
+---
+title: "Lab 3: Wrangling sales data"
+author: "Fill in your full name"
+date: "`r Sys.Date()`"
+documentclass: article
+geometry: margin=1in
+fontsize: 11pt
+output:
+  pdf_document:
+    highlight: tango
+    toc: false
+    df_print: tibble
+    fig_caption: no
+    number_sections: no
+    dev: pdf
+  html_document:
+    highlight: tango
+    self_contained: true
+    theme: paper
+    toc: no
+    df_print: kable
+    fig_caption: no
+    number_sections: no
+    smart: yes
+    dev: svg
+  github_document:
+    html_preview: false
+    toc: true
+    toc_depth: 4
+    dev: svg
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+# DO NOT ALTER CODE IN THIS CHUNK
+# Set knitr options
+knitr::opts_chunk$set(
+  echo = TRUE, eval = TRUE, fig.width = 5,
+  fig.asp = 0.618, out.width = "80%", dpi = 120,
+  fig.align = "center", cache = FALSE
+)
+
+# Load packages
+suppressPackageStartupMessages(library(tidyverse))
+
+# Load dataset
+coffeeshop <- read_csv("coffeeshop.csv")
+coffeeshop$date <- as.Date(coffeeshop$date)
+```
+
+
+
+### Exercise 1
+
+```{r}
+select(coffeeshop, !cogs)
+```
+This selects all the columns except cogs.
+
+```{r}
+select(coffeeshop, starts_with('prod'))
+```
+This selects all the columns that starts with "prod".
+
+```{r}
+select(coffeeshop, contains("pe"))
+```
+This select all the columns that have the letters "pe" anywhere in the name.
+
+```{r}
+select(coffeeshop, caffeination = type)
+```
+Thsi selects the type column and renames it to "caffeination".
+
+
+### Exercise 2
+
+```{r}
+coffeeshop %>%
+  select(caffeination = type)
+```
+
+```{r}
+coffeeshop %>%
+  select(starts_with("prod")) %>%
+  filter(product == "Darjeeling")
+```
+
+
+
+
+### Exercise 3
+
+```{r}
+coffeeshop %>%
+  mutate(product_profit = sales - (cogs + total_expenses))
+```
+
+```{r}
+coffeeshop %>%
+  mutate(sales - (cogs + total_expenses))
+```
+
+The code still runs but it creates a column with an automatic name like **sales - (cogs + total_expenses). the column is also very messy and difficult to intepret clearly. 
+
+**mutate(product_profit = sales - (cogs + total_expenses))**
+
+Without piping in coffeeshop, running this function will produce an error because mutate() needs a sataset as its first argument.
+
+**The product_profit =**
+This assigns a name to the newly created column.
+
+### Exercise 4
+
+```{r}
+coffeeshop %>%
+  mutate(
+    product_profit = sales - (cogs + total_expenses),
+    expiration_date = date + 2
+  )
+```
+
+Now the dataframe has a new product_profit column and an expiration_date column. Adding 2 added 2 days to each date. Thsi means the expiration_date is 2 days after the original order date.
+
+
+### Exercise 5
+
+```{r}
+coffeeshop_updated <- mutate(
+  coffeeshop, 
+  product_profit = sales - (cogs + total_expenses)
+ )
+```
+
+The original dataset is unchanged. This is because tidyverse functions are immutable— they return a modified copy but do not alter the original dataset unless you assign the result to a new object. 
+
+### Exercise 6
+
+```{r}
+coffeeshop_updated %>%
+  group_by(product) %>%
+  summarize(avg_profit = mean(product_profit))
+```
+
+The product that has the highest product profit on average is Regular Espresso.
+
+```{r}
+coffeeshop %>%
+  group_by(market) %>%
+  summarize(
+    total_profit = sum(sales - (cogs + total_expenses)),
+    total_sales = sum(sales),
+    profit_margin = total_profit / total_sales
+    )
+```
+The market which had the greatest profit margin is the East.
+
+### Exercise 7
+
+```{r}
+coffeeshop %>%
+  group_by(product_line, type) %>%
+  summarize(
+    total_profit = sum(sales - (cogs + total_expenses)),
+    total_sales = sum(sales),
+    profit_margin = total_profit / total_sales
+    )
+```
+Instead of grouping only by market, this now groups by product_line and type. This allows us to compare the profitability between Caffeinated vs Decaffeinated products, Beans vs Leaves, and combinations. 
+
+
